@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f4f0" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Rove Notepad</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <main class="app-shell">
+      <header class="toolbar">
+        <div class="brand" aria-label="Rove Notepad">
+          <span class="brand-mark" aria-hidden="true">r</span>
+          <span class="brand-name">Rove Notepad</span>
+          <span class="brand-version" id="app-version"></span>
+        </div>
+        <div class="toolbar-actions">
+          <button class="tool-button" id="new-file" type="button" title="New file (Ctrl+N)">＋ <span>New</span></button>
+          <button class="tool-button" id="open-files" type="button" title="Open files (Ctrl+O)">↗ <span>Open</span></button>
+          <button class="tool-button save-button" id="save-file" type="button" title="Save file (Ctrl+S)">↓ <span>Save</span></button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button class="tool-button" id="find-button" type="button" title="Find and replace (Ctrl+F)">⌕ <span>Find</span></button>
+          <button class="tool-button" id="find-in-files-button" type="button" title="Find in files (Ctrl+Shift+F)">⌕ <span>Find in Files</span></button>
+          <button class="tool-button" id="wrap-button" type="button" title="Word wrap (Alt+Z)" aria-pressed="false">↩ <span>Wrap</span></button>
+        </div>
+      </header>
+
+      <nav class="tab-bar" id="tab-bar" aria-label="Open files" role="tablist">
+        <div class="tabs" id="tabs"></div>
+        <button class="add-tab" id="add-tab" type="button" title="New file" aria-label="New file">＋</button>
+      </nav>
+
+      <form class="find-bar" id="find-bar" hidden>
+        <input class="field" id="find-input" type="text" placeholder="Find" aria-label="Find" spellcheck="false" autocomplete="off" />
+        <input class="field" id="replace-input" type="text" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off" />
+        <label class="check"><input id="match-case" type="checkbox" /> Match case</label>
+        <span class="find-count" id="find-count" aria-live="polite"></span>
+        <div class="find-actions">
+          <button class="secondary-button" id="find-prev" type="button" title="Previous match (Shift+F3)">↑</button>
+          <button class="secondary-button" id="find-next" type="submit" title="Next match (Enter, F3)">↓</button>
+          <button class="secondary-button" id="replace-one" type="button">Replace</button>
+          <button class="secondary-button" id="replace-all" type="button">Replace all</button>
+          <button class="icon-button" id="find-close" type="button" title="Close (Esc)" aria-label="Close find">×</button>
+        </div>
+      </form>
+
+      <section class="editor-area" aria-label="Text editor">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-mark" aria-hidden="true">r.</div>
+          <p class="empty-copy">Open a text file or start something new.</p>
+          <div class="empty-actions">
+            <button class="primary-button" id="empty-open" type="button">Open a file <kbd>Ctrl O</kbd></button>
+            <button class="secondary-button" id="empty-new" type="button">New file <kbd>Ctrl N</kbd></button>
+          </div>
+        </div>
+        <div class="editors" id="editors" hidden></div>
+      </section>
+
+      <section class="results-pane" id="results-pane" aria-label="Search results" hidden>
+        <header class="results-header">
+          <span id="results-title">Search results</span>
+          <button class="icon-button" id="results-close" type="button" title="Close search results" aria-label="Close search results">×</button>
+        </header>
+        <div class="results-body" id="results-body" tabindex="0"></div>
+      </section>
+
+      <footer class="status-bar">
+        <span id="document-status">No file open</span>
+        <span class="status-right"><span id="size-status"></span><span class="status-divider" id="size-divider" hidden></span><span id="cursor-status">Ln 1, Col 1</span><span class="status-divider"></span>UTF-8 <span class="status-divider"></span>Plain text</span>
+      </footer>
+    </main>
+
+    <dialog id="close-dialog" class="close-dialog">
+      <form method="dialog">
+        <p class="dialog-kicker">UNSAVED CHANGES</p>
+        <h2 id="dialog-title">Save before closing?</h2>
+        <p class="dialog-copy">Your edits will be lost if you discard them.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel">Cancel</button>
+          <button class="discard-button" value="discard">Discard</button>
+          <button class="primary-button" value="save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="quit-dialog" class="close-dialog">
+      <form method="dialog">
+        <p class="dialog-kicker">UNSAVED CHANGES</p>
+        <h2 id="quit-title">Save before quitting?</h2>
+        <p class="dialog-copy">Your edits will be lost if you discard them.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel">Cancel</button>
+          <button class="discard-button" value="discard">Quit without saving</button>
+          <button class="primary-button" value="save">Save all</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="fif-dialog" class="close-dialog fif-dialog">
+      <form id="fif-form">
+        <p class="dialog-kicker">SEARCH</p>
+        <h2>Find in Files</h2>
+        <div class="fif-fields">
+          <label for="fif-query">Find what</label>
+          <input class="field" id="fif-query" type="text" spellcheck="false" autocomplete="off" required />
+
+          <label for="fif-filters">Filters</label>
+          <div class="combo">
+            <input class="field" id="fif-filters" type="text" spellcheck="false" autocomplete="off" placeholder="*.txt" />
+            <button class="combo-toggle" type="button" aria-label="Recent filters" tabindex="-1">▾</button>
+            <div class="combo-menu" role="listbox" hidden></div>
+          </div>
+
+          <label for="fif-directory">Directory</label>
+          <div class="fif-directory-row">
+            <div class="combo">
+              <input class="field" id="fif-directory" type="text" spellcheck="false" autocomplete="off" required />
+              <button class="combo-toggle" type="button" aria-label="Recent directories" tabindex="-1">▾</button>
+              <div class="combo-menu" role="listbox" hidden></div>
+            </div>
+            <button class="secondary-button browse-button" id="fif-browse" type="button" title="Choose a folder" aria-label="Choose a folder">…</button>
+          </div>
+        </div>
+        <p class="fif-note">Case-insensitive · includes subfolders · separate filters with <code>;</code></p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="fif-cancel" type="button">Close</button>
+          <button class="primary-button" type="submit">Find All</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

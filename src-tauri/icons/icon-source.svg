@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe0"/>
+      <stop offset="1" stop-color="#fbeea8"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b7280"/>
+      <stop offset="0.5" stop-color="#e5e7eb"/>
+      <stop offset="1" stop-color="#6b7280"/>
+    </linearGradient>
+  </defs>
+
+  <!-- shadow -->
+  <rect x="164" y="132" width="720" height="852" rx="56" fill="#000" opacity="0.18"/>
+
+  <!-- pad body -->
+  <rect x="152" y="112" width="720" height="852" rx="56" fill="url(#paper)" stroke="#c9b458" stroke-width="8"/>
+
+  <!-- binding strip -->
+  <path d="M152 168 a56 56 0 0 1 56 -56 h608 a56 56 0 0 1 56 56 v72 h-720 z" fill="#3b82f6"/>
+  <rect x="152" y="232" width="720" height="10" fill="#1e40af" opacity="0.5"/>
+
+  <!-- spiral rings -->
+  <g fill="url(#ring)" stroke="#374151" stroke-width="6">
+    <rect x="236" y="56" width="40" height="140" rx="20"/>
+    <rect x="356" y="56" width="40" height="140" rx="20"/>
+    <rect x="476" y="56" width="40" height="140" rx="20"/>
+    <rect x="596" y="56" width="40" height="140" rx="20"/>
+    <rect x="716" y="56" width="40" height="140" rx="20"/>
+  </g>
+  <g fill="#1e3a8a">
+    <circle cx="256" cy="176" r="14"/>
+    <circle cx="376" cy="176" r="14"/>
+    <circle cx="496" cy="176" r="14"/>
+    <circle cx="616" cy="176" r="14"/>
+    <circle cx="736" cy="176" r="14"/>
+  </g>
+
+  <!-- ruled lines -->
+  <g stroke="#93c5fd" stroke-width="10" stroke-linecap="round">
+    <line x1="200" y1="340" x2="824" y2="340"/>
+    <line x1="200" y1="430" x2="824" y2="430"/>
+    <line x1="200" y1="520" x2="824" y2="520"/>
+    <line x1="200" y1="610" x2="824" y2="610"/>
+    <line x1="200" y1="700" x2="824" y2="700"/>
+    <line x1="200" y1="790" x2="824" y2="790"/>
+    <line x1="200" y1="880" x2="824" y2="880"/>
+  </g>
+
+  <!-- margin line -->
+  <line x1="290" y1="250" x2="290" y2="940" stroke="#ef4444" stroke-width="10"/>
+
+  <!-- handwriting scribbles -->
+  <g stroke="#334155" stroke-width="14" stroke-linecap="round" fill="none">
+    <path d="M330 320 q30 -30 60 0 t60 0 t60 0 t60 0 t60 0"/>
+    <path d="M330 410 q30 -30 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>
+    <path d="M330 500 q30 -30 60 0 t60 0 t60 0 t60 0"/>
+  </g>
+</svg>
