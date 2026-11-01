@@ -191,7 +191,7 @@ function render() {
   updateCursorStatus();
   updateSizeStatus();
   if (!findBarEl.hidden) updateFindCount();
-  for (const id of ["#save-file", "#find-button"]) {
+  for (const id of ["#save-file", "#find-button", "#sort-button"]) {
     document.querySelector(id).disabled = !current;
   }
 }
@@ -635,6 +635,46 @@ function deleteCurrentLines() {
   updateCursorStatus();
 }
 
+// F9: sort the lines the selection touches, or the whole file when the
+// selection is within one line. Case-insensitive, with numbers in numeric order
+// ("item 2" before "item 10"), and undoable.
+const lineCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+function sortLines() {
+  const current = activeDocument();
+  if (!current) return;
+  const { editor } = current;
+  const text = editor.value;
+  const { selectionStart, scrollTop, scrollLeft } = editor;
+  let selectionEnd = editor.selectionEnd;
+  // A selection that ends right at the start of a line doesn't include that line.
+  if (selectionEnd > selectionStart && text[selectionEnd - 1] === "\n") selectionEnd--;
+
+  const wholeFile = !text.slice(selectionStart, selectionEnd).includes("\n");
+  const start = wholeFile ? 0 : lineStartOf(text, selectionStart);
+  let end = wholeFile ? text.length : text.indexOf("\n", selectionEnd);
+  if (end === -1) end = text.length;
+  // Leave a final newline where it is rather than sorting an empty line to the top.
+  if (end > start && text[end - 1] === "\n") end--;
+
+  const block = text.slice(start, end);
+  const sorted = block.split("\n").sort(lineCollator.compare).join("\n");
+  if (sorted === block) return;
+
+  editor.focus();
+  editor.setSelectionRange(start, end);
+  insertText(editor, sorted);
+  if (wholeFile) {
+    editor.setSelectionRange(selectionStart, selectionStart);
+    editor.scrollTop = scrollTop;
+    editor.scrollLeft = scrollLeft;
+  } else {
+    editor.setSelectionRange(start, end);
+    revealSelection(editor);
+  }
+  updateCursorStatus();
+}
+
 function replaceOne() {
   const current = activeDocument();
   if (!current || !findInputEl.value) return;
@@ -1040,6 +1080,7 @@ document.querySelector("#save-file").addEventListener("click", async () => {
 });
 document.querySelector("#find-button").addEventListener("click", () => openFindBar());
 document.querySelector("#find-in-files-button").addEventListener("click", openFindInFiles);
+document.querySelector("#sort-button").addEventListener("click", sortLines);
 wrapButtonEl.addEventListener("click", toggleWordWrap);
 
 document.addEventListener("keydown", async (event) => {
@@ -1053,6 +1094,11 @@ document.addEventListener("keydown", async (event) => {
   if (event.key === "F3") {
     event.preventDefault();
     findNext(event.shiftKey);
+    return;
+  }
+  if (event.key === "F9" && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    sortLines();
     return;
   }
   if (event.altKey && !event.ctrlKey && !event.metaKey && key === "z") {

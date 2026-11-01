@@ -272,7 +272,7 @@ body {
 .editor {
   width: 100%;
   height: 100%;
-  padding: 38px 2ch;
+  padding: 2ch;
   resize: none;
   color: var(--ink);
   /* Current-line band; main.js sets its position as the cursor moves. */
@@ -819,7 +819,7 @@ button:focus-visible,
   }
 
   .editor {
-    padding: 24px 2ch;
+    padding: 2ch;
     font-size: 13px;
   }
 
