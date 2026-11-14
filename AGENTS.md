@@ -11,3 +11,7 @@ Every time you do a release build (`npm run build`), first run `git status`. If 
 - `src-tauri/Cargo.lock` picks up the new version during the build. Keep that change.
 
 If the working tree is clean, build without changing the version.
+
+Do a release build after every change the user asks for, without asking first. If the build can't overwrite `rove-notepad.exe` because the app is running, close the app (`taskkill /F /IM rove-notepad.exe`) and build again. The user saves their work before asking for changes, so closing it is safe.
+
+After a successful release build, commit all the changes (including the version bump and `Cargo.lock`) and push to the remote, without asking first.

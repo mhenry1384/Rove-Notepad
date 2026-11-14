@@ -385,8 +385,8 @@ function updateCursorStatus() {
   updateCurrentLine();
 }
 
-// Paints a band behind the line the cursor is on (the whole line, even when
-// word wrap spreads it over several rows).
+// Paints a band behind the displayed row the cursor is on. With word wrap that
+// is just the one visual row, not the whole logical line.
 let lastInputAt = 0;
 let wrappedLineTimer = 0;
 
@@ -399,10 +399,8 @@ function updateCurrentLine() {
   const paddingTop = parseFloat(style.paddingTop);
   const text = editor.value;
   const caret = editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd;
-  const lineStart = lineStartOf(text, caret);
 
-  let firstRow;
-  let lastRow;
+  let row;
   if (wordWrap) {
     // Measuring wrapped rows means laying out the file again, which is too slow
     // to do on every keystroke in a big file. While typing, leave the band where
@@ -413,15 +411,13 @@ function updateCurrentLine() {
       wrappedLineTimer = setTimeout(updateCurrentLine, 300 - sinceInput);
       return;
     }
-    const lineEnd = text.indexOf("\n", caret);
-    const [first, last] = caretPositions(editor, [lineStart, lineEnd === -1 ? text.length : lineEnd]);
-    firstRow = Math.floor((first.top - paddingTop) / lineHeight);
-    lastRow = Math.floor((last.top - paddingTop) / lineHeight);
+    const { top } = caretPosition(editor, caret);
+    row = Math.floor((top - paddingTop) / lineHeight);
   } else {
-    firstRow = lastRow = countLineBreaks(text, lineStart);
+    row = countLineBreaks(text, caret);
   }
-  const position = `0 ${paddingTop + firstRow * lineHeight}px`;
-  const size = `100% ${(lastRow - firstRow + 1) * lineHeight}px`;
+  const position = `0 ${paddingTop + row * lineHeight}px`;
+  const size = `100% ${lineHeight}px`;
   if (editor.style.backgroundPosition !== position) editor.style.backgroundPosition = position;
   if (editor.style.backgroundSize !== size) editor.style.backgroundSize = size;
 }
