@@ -15,3 +15,9 @@ If the working tree is clean, build without changing the version.
 Do a release build after every change the user asks for, without asking first. If the build can't overwrite `rove-notepad.exe` because the app is running, close the app (`taskkill /F /IM rove-notepad.exe`) and build again. The user saves their work before asking for changes, so closing it is safe.
 
 After a successful release build, commit all the changes (including the version bump and `Cargo.lock`) and push to the remote, without asking first.
+
+## Debug Builds
+
+- Don't build debug versions (`pnpm tauri dev`, `cargo build`, `cargo run`, or anything else that
+  writes to `src-tauri/target/debug/`) unless the user explicitly asks for one, or you need a debug
+  build to track down an issue. Use release builds otherwise.
