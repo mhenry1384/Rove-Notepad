@@ -27,8 +27,8 @@ A small plain-text editor for Windows, built with [Tauri 2](https://tauri.app/).
 Requires Node.js and a Rust toolchain.
 
 ```sh
-npm install
-npm run dev      # run the app with hot reload
-npm run build    # build an installer
+pnpm install
+pnpm dev      # run the app with hot reload
+pnpm build    # build an installer
 cd src-tauri && cargo test
 ```

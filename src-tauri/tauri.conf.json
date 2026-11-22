@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "identifier": "com.rove.notepad",
   "build": {
-    "beforeDevCommand": "npm run dev:web",
+    "beforeDevCommand": "pnpm dev:web",
     "devUrl": "http://127.0.0.1:5847",
-    "beforeBuildCommand": "npm run build:web",
+    "beforeBuildCommand": "pnpm build:web",
     "frontendDist": "../dist"
   },
   "app": {

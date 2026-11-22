@@ -1,6 +1,6 @@
 # Adds a Start menu shortcut for the release build and registers it as a
 # handler for .txt files, for the current user only (no admin needed).
-# Run after `npx tauri build --no-bundle`. Pass -Unregister to undo.
+# Run after `pnpm exec tauri build --no-bundle`. Pass -Unregister to undo.
 param([switch]$Unregister)
 
 $ErrorActionPreference = "Stop"
@@ -18,7 +18,7 @@ if ($Unregister) {
     return
 }
 
-if (-not $exe) { throw "Release build not found. Run 'npx tauri build --no-bundle' first." }
+if (-not $exe) { throw "Release build not found. Run 'pnpm exec tauri build --no-bundle' first." }
 
 $shell = New-Object -ComObject WScript.Shell
 $link = $shell.CreateShortcut($shortcut)
