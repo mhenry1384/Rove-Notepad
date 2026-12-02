@@ -1052,7 +1052,7 @@ async function quitAfterConfirming(event) {
 if ("__TAURI_INTERNALS__" in window) {
   getCurrentWindow().onCloseRequested(quitAfterConfirming);
   getVersion().then((version) => {
-    document.querySelector("#app-version").textContent = `v${version}`;
+    document.querySelector("#app-version").textContent = `v${version.split(".")[0]}`;
   });
   // Files passed on the command line (e.g. double-clicking a .txt file), both
   // at startup and when another launch is forwarded to this window.
