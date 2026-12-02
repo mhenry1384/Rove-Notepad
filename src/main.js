@@ -106,6 +106,8 @@ function createEditor(file, text) {
   editor.setAttribute("autocapitalize", "off");
   editor.wrap = wordWrap ? "soft" : "off";
   editor.value = text;
+  // Setting value leaves the caret at the end; start at the top like other editors.
+  editor.setSelectionRange(0, 0);
   editor.hidden = true;
 
   editor.addEventListener("input", () => {
