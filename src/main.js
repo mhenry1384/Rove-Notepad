@@ -33,6 +33,8 @@ const RECENT_LIMIT = 5;
 const RECENT_FILTERS_KEY = "rove.findInFiles.filters";
 const RECENT_DIRECTORIES_KEY = "rove.findInFiles.directories";
 const WRAP_KEY = "rove.wordWrap";
+const RECENT_FILES_KEY = "rove.recentFiles";
+const RECENT_FILES_LIMIT = 10;
 
 const documents = [];
 let activeDocumentId = null;
@@ -223,8 +225,9 @@ async function readDocument(path) {
 
 async function openPath(path) {
   const existing = documents.find((document) => samePath(document.path, path));
-  if (existing) return existing;
-  return addDocument(await readDocument(path));
+  const file = existing ?? addDocument(await readDocument(path));
+  addRecentFile(path);
+  return file;
 }
 
 async function openPaths(paths) {
@@ -233,6 +236,7 @@ async function openPaths(paths) {
       activeDocumentId = (await openPath(path)).id;
     } catch (error) {
       showError(`Couldn't open ${fileName(path)}`, error);
+      pruneRecentFiles();
     }
   }
   render();
@@ -259,6 +263,7 @@ async function saveDocument(file) {
     const text = file.editor.value;
     const contents = (file.bom ? "﻿" : "") + text.replace(/\n/g, file.lineEnding);
     file.encoding = await invoke("write_text_file", { path, contents, encoding: file.encoding });
+    if (!samePath(file.path, path)) addRecentFile(path);
     file.path = path;
     file.title = fileName(path);
     file.savedText = text;
@@ -1024,6 +1029,112 @@ document.querySelector("#fif-browse").addEventListener("click", browseForDirecto
 document.querySelector("#fif-cancel").addEventListener("click", () => fifDialogEl.close());
 
 // ---------------------------------------------------------------------------
+// Recent files
+
+const recentButtonEl = document.querySelector("#recent-button");
+const recentMenuEl = document.querySelector("#recent-menu");
+
+function storeRecentFiles(list) {
+  writeStorage(RECENT_FILES_KEY, JSON.stringify(list.slice(0, RECENT_FILES_LIMIT)));
+}
+
+function addRecentFile(path) {
+  storeRecentFiles([path, ...recentEntries(RECENT_FILES_KEY).filter((item) => !samePath(item, path))]);
+}
+
+// Drops files that were deleted or moved since they were opened.
+async function pruneRecentFiles() {
+  const list = recentEntries(RECENT_FILES_KEY);
+  if (list.length === 0 || !("__TAURI_INTERNALS__" in window)) return list;
+  try {
+    const existing = await invoke("existing_files", { paths: list });
+    // Keep anything opened while the check was running.
+    const current = recentEntries(RECENT_FILES_KEY).filter(
+      (path) => existing.some((item) => samePath(item, path)) || !list.some((item) => samePath(item, path)),
+    );
+    storeRecentFiles(current);
+    return current;
+  } catch {
+    return list;
+  }
+}
+
+function closeRecentMenu() {
+  recentMenuEl.hidden = true;
+  recentButtonEl.setAttribute("aria-expanded", "false");
+}
+
+async function openRecentMenu() {
+  const list = await pruneRecentFiles();
+  recentMenuEl.replaceChildren();
+  if (list.length === 0) {
+    const empty = document.createElement("button");
+    empty.className = "recent-item";
+    empty.type = "button";
+    empty.disabled = true;
+    empty.textContent = "No recent files";
+    recentMenuEl.append(empty);
+  }
+  for (const path of list) {
+    const item = document.createElement("button");
+    item.className = "recent-item";
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.title = path;
+    const parts = path.split(/[\\/]/);
+    const name = document.createElement("span");
+    name.textContent = parts.pop();
+    const folder = document.createElement("span");
+    folder.className = "recent-path";
+    folder.textContent = parts.join(path.includes("\\") ? "\\" : "/");
+    item.append(name, folder);
+    item.addEventListener("mousedown", (event) => event.preventDefault());
+    item.addEventListener("click", () => {
+      closeRecentMenu();
+      openPaths([path]);
+    });
+    recentMenuEl.append(item);
+  }
+  if (list.length > 0) {
+    const divider = document.createElement("div");
+    divider.className = "recent-divider";
+    const clear = document.createElement("button");
+    clear.className = "recent-item";
+    clear.type = "button";
+    clear.textContent = "Clear list";
+    clear.addEventListener("mousedown", (event) => event.preventDefault());
+    clear.addEventListener("click", () => {
+      storeRecentFiles([]);
+      closeRecentMenu();
+    });
+    recentMenuEl.append(divider, clear);
+  }
+  recentMenuEl.hidden = false;
+  recentButtonEl.setAttribute("aria-expanded", "true");
+}
+
+recentButtonEl.addEventListener("mousedown", (event) => event.preventDefault());
+recentButtonEl.addEventListener("click", () => {
+  if (recentMenuEl.hidden) openRecentMenu();
+  else closeRecentMenu();
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (!recentMenuEl.hidden && !event.target.closest(".recent")) closeRecentMenu();
+});
+
+window.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key === "Escape" && !recentMenuEl.hidden) {
+      closeRecentMenu();
+      event.stopImmediatePropagation();
+    }
+  },
+  true,
+);
+
+// ---------------------------------------------------------------------------
 // Quitting with unsaved changes
 
 async function quitAfterConfirming(event) {
@@ -1161,3 +1272,4 @@ window.addEventListener("resize", () => {
 
 applyWordWrap();
 render();
+pruneRecentFiles();

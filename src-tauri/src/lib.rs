@@ -50,6 +50,12 @@ fn startup_files() -> Vec<String> {
     file_args(std::env::args().skip(1), &cwd)
 }
 
+/// The paths that still name a file, in the same order.
+#[tauri::command]
+fn existing_files(paths: Vec<String>) -> Vec<String> {
+    paths.into_iter().filter(|path| Path::new(path).is_file()).collect()
+}
+
 const UTF8: &str = "utf-8";
 const WINDOWS_1252: &str = "windows-1252";
 
@@ -307,6 +313,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             startup_files,
+            existing_files,
             read_text_file,
             write_text_file,
             find_in_files

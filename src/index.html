@@ -20,6 +20,10 @@
         <div class="toolbar-actions">
           <button class="tool-button" id="new-file" type="button" title="New file (Ctrl+N)">＋ <span>New</span></button>
           <button class="tool-button" id="open-files" type="button" title="Open files (Ctrl+O)">↗ <span>Open</span></button>
+          <div class="recent">
+            <button class="tool-button recent-button" id="recent-button" type="button" title="Recent files" aria-haspopup="menu" aria-expanded="false">▾</button>
+            <div class="recent-menu" id="recent-menu" role="menu" hidden></div>
+          </div>
           <button class="tool-button save-button" id="save-file" type="button" title="Save file (Ctrl+S)">↓ <span>Save</span></button>
           <span class="toolbar-divider" aria-hidden="true"></span>
           <button class="tool-button" id="find-button" type="button" title="Find and replace (Ctrl+F)">⌕ <span>Find</span></button>

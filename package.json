@@ -1,12 +1,12 @@
 {
   "name": "rove-notepad",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "tauri dev",
     "dev:web": "vite --host 127.0.0.1",
-    "build": "tauri build",
+    "build": "tauri build --no-bundle",
     "build:web": "vite build",
     "tauri": "tauri"
   },
