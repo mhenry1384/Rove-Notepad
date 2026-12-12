@@ -25,6 +25,7 @@
             <div class="recent-menu" id="recent-menu" role="menu" hidden></div>
           </div>
           <button class="tool-button save-button" id="save-file" type="button" title="Save file (Ctrl+S)">↓ <span>Save</span></button>
+          <button class="tool-button" id="print-button" type="button" title="Print (Ctrl+P)">⎙ <span>Print</span></button>
           <span class="toolbar-divider" aria-hidden="true"></span>
           <button class="tool-button" id="find-button" type="button" title="Find and replace (Ctrl+F)">⌕ <span>Find</span></button>
           <button class="tool-button" id="find-in-files-button" type="button" title="Find in files (Ctrl+Shift+F)">⌕ <span>Find in Files</span></button>
@@ -77,6 +78,8 @@
         <span class="status-right"><span id="size-status"></span><span class="status-divider" id="size-divider" hidden></span><span id="cursor-status">Ln 1, Col 1</span><span class="status-divider"></span>UTF-8 <span class="status-divider"></span>Plain text</span>
       </footer>
     </main>
+
+    <pre class="print-view" id="print-view" aria-hidden="true"></pre>
 
     <dialog id="close-dialog" class="close-dialog">
       <form method="dialog">

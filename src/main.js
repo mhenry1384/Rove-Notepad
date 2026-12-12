@@ -1191,6 +1191,34 @@ document.querySelector("#find-button").addEventListener("click", () => openFindB
 document.querySelector("#find-in-files-button").addEventListener("click", openFindInFiles);
 document.querySelector("#sort-button").addEventListener("click", sortLines);
 wrapButtonEl.addEventListener("click", toggleWordWrap);
+document.querySelector("#print-button").addEventListener("click", printDocument);
+
+// ---------------------------------------------------------------------------
+// Printing
+
+const printViewEl = document.querySelector("#print-view");
+let titleBeforePrint = null;
+
+function printDocument() {
+  if (activeDocument()) window.print();
+}
+
+// Filled on beforeprint so every way of printing shows only the current file's text.
+window.addEventListener("beforeprint", () => {
+  const current = activeDocument();
+  printViewEl.textContent = current ? current.editor.value : "";
+  if (current) {
+    titleBeforePrint = document.title;
+    document.title = current.title;
+  }
+});
+window.addEventListener("afterprint", () => {
+  printViewEl.textContent = "";
+  if (titleBeforePrint !== null) {
+    document.title = titleBeforePrint;
+    titleBeforePrint = null;
+  }
+});
 
 document.addEventListener("keydown", async (event) => {
   if (document.querySelector("dialog[open]")) return;
@@ -1234,6 +1262,9 @@ document.addEventListener("keydown", async (event) => {
     event.preventDefault();
     const current = activeDocument();
     if (current) await saveDocument(current);
+  } else if (key === "p") {
+    event.preventDefault();
+    printDocument();
   } else if (key === "w" && activeDocument()) {
     event.preventDefault();
     requestClose(activeDocumentId);
